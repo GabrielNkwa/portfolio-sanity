@@ -2,6 +2,7 @@ import React from 'react';
 
 import { usePortfolio } from './data/portfolio';
 import About from './sections/About';
+import Altimeter from './sections/Altimeter';
 import Contact from './sections/Contact';
 import Experience from './sections/Experience';
 import Hero from './sections/Hero';
@@ -24,6 +25,7 @@ const App = () => {
       <Starfield />
       <div className="page">
         <Nav />
+        <Altimeter />
         <main id="main">
           <Hero works={works} />
           <LaunchSchedule status={status} works={works} />

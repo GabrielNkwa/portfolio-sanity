@@ -42,7 +42,10 @@ const Nav = () => {
     <header className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
         <a className={styles.brand} href="#top" aria-label="Gabriel Nkwa, back to top">
-          Gabriel Nkwa
+          <svg width="26" height="26" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <ellipse cx="11" cy="11" rx="10" ry="4.2" transform="rotate(-24 11 11)" stroke="currentColor" strokeWidth="1.4" />
+            <circle cx="11" cy="11" r="3.2" fill="var(--color-accent)" />
+          </svg>
         </a>
         <nav aria-label="Primary" className={styles.links}>
           <ul>

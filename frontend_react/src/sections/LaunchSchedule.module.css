@@ -4,166 +4,90 @@
 
 .next {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-6);
-  margin-bottom: var(--space-7);
-  padding: var(--space-6);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-card);
-  background: radial-gradient(ellipse 60% 90% at 8% 100%, rgba(242, 166, 90, 0.2), transparent 70%), var(--color-surface);
+  justify-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+  text-align: center;
 }
 
-.pad {
+.dial {
   position: relative;
-  height: 150px;
-  border-bottom: 3px solid var(--color-line-strong);
+  display: grid;
+  place-items: center;
+  width: 220px;
+  aspect-ratio: 1;
+}
+
+.dial svg:first-child {
+  position: absolute;
+  inset: 0;
+  fill: none;
+}
+
+.ticks {
+  stroke: var(--color-line-strong);
+  stroke-width: 6;
+  stroke-dasharray: 1 8.84;
+  transform-origin: center;
+  animation: spin 60s linear infinite;
+}
+
+.drain {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.45s linear;
+}
+
+/* Holding: the ring comes back whole and pulses. */
+.holding .drain {
+  stroke-dashoffset: 0 !important;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.digits {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-stretch: 125%;
+  font-weight: 200;
 }
 
 .parked {
-  position: absolute;
-  left: 34px;
-  bottom: 14px;
   width: 52px;
   height: 125px;
-}
-
-/* No thrust on the pad until the count is done. */
-.parked [data-flame] {
-  opacity: 0;
-}
-
-.tower {
-  position: absolute;
-  left: 10px;
-  bottom: 0;
-  width: 14px;
-  height: 140px;
-  border-inline: 2px solid var(--color-line-strong);
-  background: repeating-linear-gradient(45deg, transparent 0 9px, var(--color-line-strong) 9px 10px);
-}
-
-.steam {
-  position: absolute;
-  left: 30px;
-  bottom: 0;
-  width: 60px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(245, 245, 247, 0.35);
-  filter: blur(7px);
-  animation: steam 2.4s ease-in-out infinite;
-}
-
-.holding .parked {
-  animation: hover 2.8s ease-in-out infinite;
-}
-
-.holding .parked [data-flame] {
-  opacity: 1;
-}
-
-.label,
-.hold,
-.digits,
-.number,
-.status,
-.mission small {
-  font-family: var(--font-mono);
+  animation: float 3s ease-in-out infinite;
 }
 
 .label {
   color: var(--color-accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.payload,
-.name {
-  font-family: var(--font-display);
-  font-stretch: 55%;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: var(--fs-small);
 }
 
 .payload {
-  font-size: var(--fs-h2);
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-stretch: 125%;
+  font-weight: 600;
 }
 
 .note {
-  max-width: 40ch;
-  color: var(--color-muted);
-}
-
-.count {
-  display: grid;
-  justify-items: end;
-  gap: var(--space-2);
-}
-
-.digits {
-  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.hold {
   margin-bottom: var(--space-3);
   color: var(--color-muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
 }
 
-.holding .digits {
-  color: var(--color-accent);
-  animation: blink 1.6s steps(2, jump-none) infinite;
-}
-
-.flight {
-  --p: 0;
-  position: relative;
+.list {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.rail {
-  position: relative;
-  border-left: 2px dashed var(--color-line);
-  margin-left: 19px;
-}
-
-.trail {
-  position: absolute;
-  left: -2px;
-  top: 0;
-  width: 2px;
-  height: calc(var(--p) * 100%);
-  background: linear-gradient(transparent, var(--color-accent));
-}
-
-.flyer {
-  position: absolute;
-  left: -16px;
-  top: calc(var(--p) * 100% - 72px);
-  width: 30px;
-  height: 72px;
-  rotate: 180deg;
-}
-
-.flyer [data-flame],
-.holding [data-flame] {
-  transform-origin: 20px 70px;
-  animation: flicker 0.18s linear infinite alternate;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-3);
 }
 
 .mission {
-  border-bottom: var(--border);
   opacity: 0;
-  translate: 40px 0;
-  transition: opacity 0.6s var(--ease-out), translate 0.6s var(--ease-out);
+  translate: 0 36px;
+  transition: opacity 0.7s var(--ease-out), translate 0.7s var(--ease-out);
 }
 
 .seen {
@@ -172,139 +96,88 @@
 }
 
 .mission a {
-  position: relative;
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 7.5rem;
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-3);
-  overflow: hidden;
-  transition: background var(--dur-fast);
+  column-gap: var(--space-4);
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: rgba(12, 12, 14, 0.82);
+  transition: border-color var(--dur-fast), transform var(--dur) var(--ease-out);
 }
 
 .mission a:hover {
-  background: rgba(242, 166, 90, 0.09);
+  border-color: var(--color-accent);
+  transform: translateY(-4px);
 }
 
-/* A streak crosses the row at liftoff. */
-.up a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 30%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-accent));
-  translate: -100% 0;
-  animation: streak 0.9s ease-in forwards;
+.window {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
 }
 
-.number {
+.window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  animation: arrive 0.7s var(--ease-out) both;
+}
+
+.mini {
+  width: 16px;
+  height: 38px;
+  rotate: 35deg;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
   color: var(--color-muted);
   font-size: 0.8125rem;
 }
 
-.name {
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-  line-height: 1.02;
+.live {
+  color: var(--color-accent);
 }
 
-.vehicle,
-.orbit {
-  font-size: var(--fs-small);
-  font-weight: 600;
-}
-
-.mission small {
-  display: block;
-  color: var(--color-muted);
-  font-size: 0.625rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.status {
-  justify-self: end;
-  min-width: 6.5rem;
-  padding: 4px var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.up .live {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 700;
-}
-
-@keyframes flicker {
+@keyframes spin {
   to {
-    transform: scaleY(0.68);
+    transform: rotate(360deg);
   }
 }
 
-@keyframes hover {
+@keyframes pulse {
   50% {
-    translate: 0 -6px;
+    opacity: 0.35;
   }
 }
 
-@keyframes steam {
+@keyframes float {
   50% {
-    scale: 1.35 1;
-    opacity: 0.5;
+    translate: 0 -10px;
   }
 }
 
-@keyframes blink {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@keyframes streak {
-  to {
-    translate: 440% 0;
-  }
-}
-
-@media (max-width: 799px) {
-  .next {
-    grid-template-columns: 90px minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: var(--space-5);
-  }
-  .parked {
-    left: 28px;
-  }
-  .count {
-    grid-column: 1 / -1;
-    justify-items: start;
-  }
-  .flight {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: var(--space-2);
-  }
-  .rail {
-    margin-left: 11px;
-  }
-  .mission a {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-3);
-  }
-  .number {
-    grid-column: 1;
-  }
-  .name {
-    grid-column: 1 / -1;
-  }
-  .status {
-    grid-column: 2;
-    grid-row: 1;
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
   }
 }

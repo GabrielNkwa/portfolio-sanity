@@ -1,0 +1,70 @@
+.wrap {
+  text-align: center;
+}
+
+.system {
+  width: 100%;
+  overflow: visible;
+}
+
+.orbit {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+}
+
+.glow {
+  fill: var(--color-accent);
+  opacity: 0.35;
+  filter: blur(28px);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.moon {
+  cursor: pointer;
+  outline: none;
+}
+
+.body {
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.moon:hover .body,
+.moon:focus-visible .body {
+  transform: scale(1.45);
+}
+
+.rim {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.moon:hover .rim,
+.moon:focus-visible .rim {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.name {
+  min-height: 1.6em;
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-size: var(--fs-small);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* The system is wider than a phone; let it run off both edges so the moons stay readable. */
+@media (max-width: 719px) {
+  .system {
+    width: 190%;
+    max-width: none;
+    margin-inline: -45%;
+  }
+}
