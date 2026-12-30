@@ -5,18 +5,11 @@ import styles from './Nav.module.css';
 
 // `phone: false` hides a link below 720px so the bar fits.
 const LINKS = [
-  { id: 'work', label: 'Work' },
-  { id: 'services', label: 'Services', phone: false },
-  { id: 'process', label: 'Process', phone: false },
-  { id: 'record', label: 'Record', phone: false },
+  { id: 'about', label: 'About', phone: false },
+  { id: 'experience', label: 'Experience' },
+  { id: 'work', label: 'Projects' },
+  { id: 'contact', label: 'Contact', phone: false },
 ];
-
-const Mark = () => (
-  <svg className={styles.mark} width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-    <ellipse cx="11" cy="11" rx="10" ry="4.2" transform="rotate(-24 11 11)" stroke="currentColor" strokeWidth="1.4" />
-    <circle cx="11" cy="11" r="3.2" fill="var(--color-accent)" />
-  </svg>
-);
 
 const Nav = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -31,7 +24,7 @@ const Nav = () => {
 
   // Marks the link for the section that crosses the upper third of the viewport.
   useEffect(() => {
-    const sections = ['top', ...LINKS.map(({ id }) => id), 'contact'].map((id) => document.getElementById(id)).filter(Boolean);
+    const sections = ['top', ...LINKS.map(({ id }) => id)].map((id) => document.getElementById(id)).filter(Boolean);
     if (!sections.length) return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -49,8 +42,7 @@ const Nav = () => {
     <header className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
         <a className={styles.brand} href="#top" aria-label="Gabriel Nkwa, back to top">
-          <Mark />
-          <span>Gabriel Nkwa</span>
+          Gabriel Nkwa
         </a>
         <nav aria-label="Primary" className={styles.links}>
           <ul>

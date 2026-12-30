@@ -1,6 +1,7 @@
 import { startTransition, useCallback, useEffect, useState } from 'react';
 
 import { fetchQuery, urlFor } from '../client';
+import { LOCAL_WORKS } from './localWorks';
 import { fixText, normalizeTags, withProtocol, workKind } from './normalize';
 
 // One request for the whole page.
@@ -13,14 +14,15 @@ const QUERY = `{
 
 // Display order: strongest client work first. Unlisted projects go last.
 const PRIORITY = [
+  'Highplux',
   'Fantasy Pro League',
   'Pharma-AID Africa',
   'The Adjumani Project',
   'Valdin Energy',
-  'GVR Labs',
-  'KatchAI Studio',
   'Fantasy Pro League (app)',
   'MultiMagic',
+  'GVR Labs',
+  'KatchAI Studio',
   'HA Transmissions',
   'Hospital Management',
   'Portfolio Website',
@@ -45,13 +47,14 @@ const dimensions = (image) => {
 // gray: desaturated by Sanity's image API, so the page doesn't run a CSS filter on it every frame.
 export const imageUrl = (image, width, { gray = false } = {}) => {
   if (!image) return null;
+  if (image.local) return image.local; // a file in public/, already sized
   const url = urlFor(image).width(width).auto('format').quality(80);
   return (gray ? url.saturation(-100) : url).url();
 };
 
 // srcset string so the browser picks the smallest width that covers the slot.
 export const imageSrcSet = (image, widths, options) =>
-  image ? widths.map((w) => `${imageUrl(image, w, options)} ${w}w`).join(', ') : undefined;
+  image && !image.local ? widths.map((w) => `${imageUrl(image, w, options)} ${w}w`).join(', ') : undefined;
 
 // "DEFENCE SPACE ADMINISTRATION, ABUJA" -> "Defence Space Administration"
 const companyName = (value) => {
@@ -75,7 +78,8 @@ const toWork = (work) => {
     tags,
     kind: workKind(tags),
     image: work.imgUrl,
-    portrait: size ? size.height > size.width : false,
+    // Phone captures are about twice as tall as wide. A long web page capture is not one.
+    portrait: size ? size.height > size.width * 1.5 : false,
   };
 };
 
@@ -84,8 +88,36 @@ const rank = (work) => {
   return i === -1 ? PRIORITY.length : i;
 };
 
+// A CMS entry wins over the one in the code, but the code still supplies what the CMS
+// can't hold (the phone view) or doesn't have yet (the screenshot).
+const withLocal = (fromCms) => {
+  const byTitle = new Map(LOCAL_WORKS.map((local) => [local.title.toLowerCase(), local]));
+  const merged = fromCms.map((work) => {
+    const local = byTitle.get(work.title.toLowerCase());
+    if (!local) return work;
+    byTitle.delete(work.title.toLowerCase());
+    // A half-filled entry (blank or one-letter fields) falls back to the details in the code.
+    return {
+      ...work,
+      description: work.description?.length > 1 ? work.description : local.description,
+      link: work.link || local.link,
+      tags: work.tags.length ? work.tags : local.tags,
+      kind: work.tags.length ? work.kind : local.kind,
+      image: work.image?.asset ? work.image : local.image,
+      portrait: work.image?.asset ? work.portrait : local.portrait,
+      mobileImage: local.mobileImage,
+    };
+  });
+  return [...merged, ...byTitle.values()];
+};
+
 export const normalizePortfolio = (raw) => {
-  const works = (raw.works || []).map(toWork).sort((a, b) => rank(a) - rank(b));
+  const fromCms = (raw.works || []).map(toWork);
+  const ranked = withLocal(fromCms).sort((a, b) => rank(a) - rank(b));
+  // A paragraph copied between entries (a site and its app) is shown once, on the higher-ranked one.
+  const works = ranked.map((work, i) =>
+    work.description && ranked.slice(0, i).some((other) => other.description === work.description) ? { ...work, description: '' } : work
+  );
 
   const experiences = (raw.experiences || []).map((entry) => ({
     id: entry._id,

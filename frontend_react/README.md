@@ -1,6 +1,6 @@
 # frontend_react
 
-The portfolio site: React 18, Vite, CSS Modules and framer-motion, with content from Sanity (`../backend_sanity`) and a Vercel function at `api/contact.js` for the contact form. The Apollo design (black ground, one amber accent, space theme) is described in `../DESIGN.md`; product context is in `../PRODUCT.md`; the audit and phases behind the redesign are in `../docs/redesign-plan.md`.
+The portfolio site: React 18, Vite, CSS Modules, with content from Sanity (`../backend_sanity`) and a Vercel function at `api/contact.js` for the contact form. The Apollo design (black ground, one amber accent, space theme) is described in `../DESIGN.md`; product context is in `../PRODUCT.md`; the audit and phases behind the redesign are in `../docs/redesign-plan.md`.
 
 ```
 pnpm install

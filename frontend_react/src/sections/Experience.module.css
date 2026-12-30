@@ -1,0 +1,130 @@
+.section {
+  padding-top: var(--section-y);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.item {
+  border: var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--color-surface);
+  transition: border-color var(--dur-fast);
+}
+
+.item:hover {
+  border-color: var(--color-line-strong);
+}
+
+.open {
+  border-top: 3px solid var(--color-accent);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.5rem 3.75rem minmax(0, 1fr) minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+.year {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.badge {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.company {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-stretch: 58%;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.role {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.chevron {
+  width: 9px;
+  height: 9px;
+  border: solid var(--color-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.open .chevron {
+  transform: rotate(225deg);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur) var(--ease-out);
+}
+
+.panel > div {
+  overflow: hidden;
+}
+
+.panel p {
+  max-width: 68ch;
+  margin-left: calc(8.25rem + var(--space-4) * 2 + var(--space-5));
+  padding-bottom: var(--space-5);
+  color: var(--color-muted);
+}
+
+.open .panel {
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 799px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) 1rem;
+    gap: 2px var(--space-3);
+    padding-inline: var(--space-4);
+  }
+  .year {
+    grid-column: 1 / -1;
+  }
+  .badge {
+    grid-row: span 2;
+    width: 3.25rem;
+  }
+  .role {
+    grid-column: 2;
+  }
+  .row > :last-child {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+  }
+  .panel p {
+    margin: 0;
+    padding-inline: var(--space-4);
+  }
+}
