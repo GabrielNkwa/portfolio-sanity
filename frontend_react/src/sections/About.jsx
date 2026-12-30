@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { SectionHead, Skeleton, cx, useInView } from '../ui';
+import Orbits from './Orbits';
 import styles from './About.module.css';
 
 const DISCIPLINES = [
@@ -18,20 +19,21 @@ const STEPS = [
 
 const About = ({ status, abouts = [], skills = [] }) => {
   const byKind = Object.fromEntries(abouts.map((a) => [a.kind, a.description]));
-  const [trackRef, seen] = useInView('0px 0px -20% 0px');
+  const [stagesRef, seen] = useInView('0px 0px -20% 0px');
 
   return (
     <section id="about" className={styles.section} aria-labelledby="about-title">
       <div className="container">
-        <SectionHead id="about-title" title="About">
-          One engineer for both sides of the product, so nothing is lost between teams.
+        <SectionHead id="about-title" title="One engineer, two orbits">
+          Web and mobile come from the same person, so nothing is lost between teams.
         </SectionHead>
 
         <div className={styles.grid}>
           {DISCIPLINES.map(({ kind, title, stack }) => (
-            <article key={kind} className={styles.card}>
+            <article key={kind} className={styles.discipline}>
+              <Orbits kind={kind} />
               <h3>{title}</h3>
-              {status === 'loading' && <Skeleton style={{ height: 72, marginTop: 12 }} />}
+              {status === 'loading' && <Skeleton style={{ height: 72, width: '100%' }} />}
               {byKind[kind] && <p>{byKind[kind]}</p>}
               <p className={styles.stack}>{stack}</p>
             </article>
@@ -46,10 +48,11 @@ const About = ({ status, abouts = [], skills = [] }) => {
           </ul>
         )}
 
-        <h3 className={styles.how}>How a project runs</h3>
-        <ol ref={trackRef} className={cx(styles.track, seen && styles.seen)}>
+        <h3 className={styles.how}>How a project runs, in four stages</h3>
+        <ol ref={stagesRef} className={cx(styles.stages, seen && styles.seen)}>
           {STEPS.map((step, i) => (
             <li key={step.name} style={{ '--i': i }}>
+              <span aria-hidden="true">{i + 1}</span>
               <h4>{step.name}</h4>
               <p>{step.text}</p>
             </li>

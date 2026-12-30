@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Button, Field, Typed, cx, useInView } from '../ui';
+import { Button, Field, SectionHead } from '../ui';
 import Horizon from './Horizon';
 import styles from './Contact.module.css';
 
@@ -91,47 +91,31 @@ const ContactForm = () => {
   );
 };
 
-const Contact = () => {
-  const [ref, seen] = useInView();
-
-  return (
-    <section id="contact" className={styles.contact} aria-labelledby="contact-title">
-      <div ref={ref} className="container">
-        {/* The line so far, then the stretch that hasn't been built yet. */}
-        <div className={cx(styles.track, seen && styles.seen)} aria-hidden="true">
-          <span />
-          <span />
-        </div>
-        <h2 id="contact-title" className={styles.title}>
-          <Typed text="Let's launch yours" play={seen} />
-        </h2>
-        <div className={styles.grid}>
-          <div>
-            <p className={styles.sub}>A few lines on the product, the deadline and the team is enough.</p>
-            <a className={styles.email} href={`mailto:${EMAIL}`}>
-              {EMAIL}
-            </a>
-            <a className={styles.phone} href={PHONE.href}>
-              {PHONE.label}
-            </a>
-          </div>
-          <div className={styles.card}>
-            <ContactForm />
-          </div>
-        </div>
+const Contact = () => (
+  <section id="contact" className={styles.contact} aria-labelledby="contact-title">
+    <div className="container">
+      <SectionHead id="contact-title" title="Ready when you are">
+        A few lines on the product, the deadline and the team is enough.
+      </SectionHead>
+      <div className={styles.direct}>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a href={PHONE.href}>{PHONE.label}</a>
       </div>
-
-      <div className={styles.arrival}>
-        <Horizon />
-        <footer className={`container ${styles.footer}`}>
-          <span>© {new Date().getFullYear()} Gabriel Nkwa</span>
-          <a href="https://github.com/GabrielNkwa" target="_blank" rel="noreferrer">
-            GitHub ↗
-          </a>
-        </footer>
+      <div className={styles.card}>
+        <ContactForm />
       </div>
-    </section>
-  );
-};
+    </div>
+
+    <div className={styles.arrival}>
+      <Horizon />
+      <footer className={`container ${styles.footer}`}>
+        <span>© {new Date().getFullYear()} Gabriel Nkwa</span>
+        <a href="https://github.com/GabrielNkwa" target="_blank" rel="noreferrer">
+          GitHub ↗
+        </a>
+      </footer>
+    </div>
+  </section>
+);
 
 export default Contact;

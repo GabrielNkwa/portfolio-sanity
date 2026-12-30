@@ -1,0 +1,81 @@
+.gauge {
+  --p: 0;
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  z-index: var(--z-nav);
+  height: min(360px, 56vh);
+  transform: translateY(-50%);
+}
+
+.line {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--color-line-strong);
+}
+
+.gauge ol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.gauge a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  height: 13px;
+}
+
+.gauge a::after {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: #000;
+}
+
+.gauge a span {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.gauge:hover a span,
+.gauge a:focus-visible span,
+.gauge a.on span {
+  opacity: 1;
+}
+
+.gauge a.on span {
+  color: var(--color-accent);
+}
+
+.rocket {
+  position: absolute;
+  right: -3px;
+  bottom: calc(var(--p) * (100% - 13px) - 12px);
+  width: 19px;
+  height: 46px;
+  pointer-events: none;
+}
+
+/* Only where the page margin is wide enough to hold it. */
+@media (max-width: 1399px) {
+  .gauge a span {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .gauge {
+    display: none;
+  }
+}

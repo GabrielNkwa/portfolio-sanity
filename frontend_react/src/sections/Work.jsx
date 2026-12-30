@@ -1,58 +1,43 @@
 import React, { useState } from 'react';
 
 import { imageSrcSet, imageUrl } from '../data/portfolio';
-import { Button, SectionHead, Skeleton, StatusMessage, cx, useInView } from '../ui';
-import { badgeOf, statusOf } from '../ui/code';
+import { Button, SectionHead, Skeleton, StatusMessage, cx } from '../ui';
+import { statusOf } from '../ui/code';
 import styles from './Work.module.css';
 
 const FEATURED = 6;
 const FILTERS = ['All', 'Web', 'Mobile'];
 const visitLabel = (work) => (work.kind === 'Mobile' ? 'Visit app' : 'Visit site');
 
-// A featured project: a line-ended badge and facts that stay put while its screens scroll past.
-const Plate = ({ work, eager }) => {
-  const [ref, seen] = useInView();
-  return (
-    <li id={`p-${work.id}`} ref={ref} className={cx(styles.plate, seen && styles.seen)}>
-      <div className={styles.side}>
-        <p className={styles.marker} aria-hidden="true">
-          <span>{badgeOf(work.title)}</span>
-        </p>
-        <h3 className={styles.name}>{work.title}</h3>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Status</dt>
-            <dd>{statusOf(work)}</dd>
-          </div>
-          <div>
-            <dt>Stack</dt>
-            <dd>{work.tags.join(' · ') || work.kind}</dd>
-          </div>
-        </dl>
-        {work.description && <p className={styles.desc}>{work.description}</p>}
-        {work.link && (
-          <Button href={work.link} external variant="quiet" size="sm" arrow="up-right" aria-label={`${visitLabel(work)} for ${work.title}`}>
-            {visitLabel(work)}
-          </Button>
-        )}
-      </div>
-      <div className={styles.screens}>
-        <img
-          className={cx(styles.shot, work.portrait && styles.portrait)}
-          src={imageUrl(work.image, 1200)}
-          srcSet={imageSrcSet(work.image, [480, 800, 1200, 1600])}
-          sizes="(max-width: 900px) 90vw, 700px"
-          alt={`${work.title} screenshot`}
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-        />
-        {work.mobileImage && (
-          <img className={styles.handset} src={imageUrl(work.mobileImage, 320)} alt={`${work.title} on a phone`} loading="lazy" decoding="async" />
-        )}
-      </div>
-    </li>
-  );
-};
+// A featured project: a card that pins near the top while the next one slides over it.
+const Payload = ({ work, index }) => (
+  <li id={`p-${work.id}`} className={styles.payload} style={{ '--i': index }}>
+    <div className={styles.copy}>
+      <p className={styles.status}>{work.link ? 'In orbit' : 'Shipped'}</p>
+      <h3>{work.title}</h3>
+      {work.description && <p className={styles.desc}>{work.description}</p>}
+      <p className={styles.stack}>{work.tags.join(' · ') || work.kind}</p>
+      {work.link && (
+        <Button href={work.link} external size="sm" arrow="up-right" aria-label={`${visitLabel(work)} for ${work.title}`}>
+          {visitLabel(work)}
+        </Button>
+      )}
+    </div>
+    <div className={cx(styles.screen, work.portrait && styles.portrait)}>
+      <img
+        src={imageUrl(work.image, 1200)}
+        srcSet={imageSrcSet(work.image, [480, 800, 1200, 1600])}
+        sizes="(max-width: 900px) 90vw, 700px"
+        alt={`${work.title} screenshot`}
+        loading={index === 0 ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+      {work.mobileImage && (
+        <img className={styles.handset} src={imageUrl(work.mobileImage, 320)} alt={`${work.title} on a phone`} loading="lazy" decoding="async" />
+      )}
+    </div>
+  </li>
+);
 
 const Card = ({ work }) => (
   <li id={`p-${work.id}`} className={styles.card}>
@@ -85,9 +70,9 @@ const Work = ({ status, works = [], onRetry }) => {
   } else {
     body = (
       <>
-        <ol>
+        <ol className={styles.deck}>
           {featured.map((work, i) => (
-            <Plate key={work.id} work={work} eager={i === 0} />
+            <Payload key={work.id} work={work} index={i} />
           ))}
         </ol>
         {rest.length > 0 && (
@@ -118,7 +103,7 @@ const Work = ({ status, works = [], onRetry }) => {
   return (
     <section id="work" className={styles.section} aria-labelledby="work-title">
       <div className="container">
-        <SectionHead id="work-title" title="Projects">
+        <SectionHead id="work-title" title="Payloads">
           {works.length > 0 ? `${works.length} projects shipped. These are the ones I'd show a new client first.` : null}
         </SectionHead>
         {body}

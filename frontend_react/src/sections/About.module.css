@@ -5,122 +5,107 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.discipline {
+  display: grid;
+  justify-items: center;
+  align-content: start;
   gap: var(--space-4);
+  text-align: center;
 }
 
-.card {
-  padding: var(--space-6);
-  border: var(--border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+.orbits {
+  width: min(280px, 80%);
 }
 
-.card h3,
+.discipline h3,
 .how {
   font-family: var(--font-display);
   font-size: var(--fs-h3);
-  font-stretch: 60%;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-stretch: 125%;
+  font-weight: 500;
 }
 
-.card p {
-  margin-top: var(--space-3);
+.discipline p {
+  max-width: 46ch;
   color: var(--color-muted);
 }
 
-.card .stack {
+.discipline .stack {
   color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-small);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-5);
+  margin-top: var(--space-7);
 }
 
 .chips li {
   padding: 6px var(--space-4);
   border: var(--border);
   border-radius: var(--radius-pill);
-  background: #000;
   font-size: var(--fs-small);
-  font-weight: 600;
 }
 
 .how {
   margin: var(--space-8) 0 var(--space-6);
+  text-align: center;
 }
 
-.track {
+/* Stages climb like a staircase: each one starts higher than the last. */
+.stages {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
 }
 
-/* Each step draws its own stretch of line, then its stop appears. */
-.track li {
-  position: relative;
-  padding: 36px var(--space-5) 0 0;
+.stages li {
+  margin-top: calc((3 - var(--i)) * 36px);
+  padding: var(--space-6) var(--space-5);
+  border: var(--border);
+  border-radius: 120px 120px var(--radius-card) var(--radius-card);
+  background: linear-gradient(rgba(242, 166, 90, 0.14), var(--color-surface) 45%);
+  text-align: center;
+  opacity: 0;
+  translate: 0 60px;
+  transition: opacity 0.7s var(--ease-out) calc(var(--i) * 0.16s), translate 0.7s var(--ease-out) calc(var(--i) * 0.16s);
 }
 
-.track li::before,
-.track li::after {
-  content: '';
-  position: absolute;
-  transition: transform 0.5s var(--ease-out) calc(var(--i) * 0.35s);
+.seen li {
+  opacity: 1;
+  translate: 0 0;
 }
 
-.track li::before {
-  top: 6px;
-  left: 0;
-  width: 100%;
-  height: 6px;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.track li::after {
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  border: 4px solid var(--color-text);
+.stages span {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--color-accent);
   border-radius: 50%;
-  background: #000;
-  transform: scale(0);
+  color: var(--color-accent);
 }
 
-.track li:last-child::before {
-  width: 9px;
-}
-
-.seen li::before,
-.seen li::after {
-  transform: none;
-}
-
-.track p {
+.stages p {
   margin-top: var(--space-2);
   color: var(--color-muted);
   font-size: var(--fs-small);
 }
 
-@media (max-width: 799px) {
-  .grid {
+@media (max-width: 899px) {
+  .grid,
+  .stages {
     grid-template-columns: 1fr;
   }
-  .track {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-  }
-  .track li {
-    padding: 0 0 0 36px;
-  }
-  .track li::before {
-    display: none;
+  .stages li {
+    margin-top: 0;
   }
 }
