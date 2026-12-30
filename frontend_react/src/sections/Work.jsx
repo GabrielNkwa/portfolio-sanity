@@ -1,114 +1,126 @@
-import React, { createRef, useMemo } from 'react';
-import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import React, { useState } from 'react';
 
 import { imageSrcSet, imageUrl } from '../data/portfolio';
-import useMediaQuery from '../hooks/useMediaQuery';
-import { Button, Reveal, Skeleton, StatusMessage, cx } from '../ui';
+import { Button, SectionHead, Skeleton, StatusMessage, cx, useInView } from '../ui';
+import { badgeOf, statusOf } from '../ui/code';
 import styles from './Work.module.css';
 
 const FEATURED = 6;
+const FILTERS = ['All', 'Web', 'Mobile'];
+const visitLabel = (work) => (work.kind === 'Mobile' ? 'Visit app' : 'Visit site');
 
-/*
-  One project, full size. On wide screens the panels stack: each one pins under the
-  nav while the next slides over it, and the one underneath recedes as the next arrives.
-*/
-const Panel = ({ work, index, last, stacked, selfRef, nextRef }) => {
-  const { scrollYProgress: covered } = useScroll({ target: nextRef, offset: ['start end', 'start start'] });
-  const { scrollYProgress: arriving } = useScroll({ target: selfRef, offset: ['start end', 'start start'] });
-
-  const scale = useTransform(covered, [0, 0.9], [1, 0.94]);
-  const dim = useTransform(covered, [0, 0.9], [0, 0.6]);
-  const imgScale = useTransform(arriving, [0, 1], [1.14, 1]);
-
-  const motion = stacked && !last;
-
+// A featured project: a line-ended badge and facts that stay put while its screens scroll past.
+const Plate = ({ work, eager }) => {
+  const [ref, seen] = useInView();
   return (
-    <li ref={selfRef} className={cx(styles.slot, stacked && styles.stacked, last && styles.lastSlot)} style={{ '--i': index }}>
-      <m.article className={styles.panel} style={motion ? { scale } : undefined}>
-        <div className={styles.copy}>
-          <h3 className={styles.name}>{work.title}</h3>
-          {work.description && <p className={styles.desc}>{work.description}</p>}
-          <p className={styles.meta}>{work.tags.join(' / ') || work.kind}</p>
-          {work.link && (
-            <Button
-              href={work.link}
-              external
-              arrow="up-right"
-              variant="quiet"
-              size="sm"
-              aria-label={`Visit ${work.kind === 'Mobile' ? 'app' : 'site'} for ${work.title}`}
-              className={styles.open}
-            >
-              Visit {work.kind === 'Mobile' ? 'app' : 'site'}
-            </Button>
-          )}
-        </div>
-        <div className={cx(styles.frame, work.portrait && styles.portrait)}>
-          <m.img
-            src={imageUrl(work.image, 1200)}
-            srcSet={imageSrcSet(work.image, [480, 800, 1200, 1600])}
-            sizes="(max-width: 900px) 90vw, 700px"
-            alt={`${work.title} screenshot`}
-            loading={index < 2 ? 'eager' : 'lazy'}
-            decoding="async"
-            style={stacked ? { scale: imgScale } : undefined}
-          />
-        </div>
-        {motion && <m.span className={styles.dim} style={{ opacity: dim }} aria-hidden="true" />}
-      </m.article>
+    <li id={`p-${work.id}`} ref={ref} className={cx(styles.plate, seen && styles.seen)}>
+      <div className={styles.side}>
+        <p className={styles.marker} aria-hidden="true">
+          <span>{badgeOf(work.title)}</span>
+        </p>
+        <h3 className={styles.name}>{work.title}</h3>
+        <dl className={styles.facts}>
+          <div>
+            <dt>Status</dt>
+            <dd>{statusOf(work)}</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>{work.tags.join(' · ') || work.kind}</dd>
+          </div>
+        </dl>
+        {work.description && <p className={styles.desc}>{work.description}</p>}
+        {work.link && (
+          <Button href={work.link} external variant="quiet" size="sm" arrow="up-right" aria-label={`${visitLabel(work)} for ${work.title}`}>
+            {visitLabel(work)}
+          </Button>
+        )}
+      </div>
+      <div className={styles.screens}>
+        <img
+          className={cx(styles.shot, work.portrait && styles.portrait)}
+          src={imageUrl(work.image, 1200)}
+          srcSet={imageSrcSet(work.image, [480, 800, 1200, 1600])}
+          sizes="(max-width: 900px) 90vw, 700px"
+          alt={`${work.title} screenshot`}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        {work.mobileImage && (
+          <img className={styles.handset} src={imageUrl(work.mobileImage, 320)} alt={`${work.title} on a phone`} loading="lazy" decoding="async" />
+        )}
+      </div>
     </li>
   );
 };
 
-const Work = ({ status, works = [], stats, onRetry }) => {
-  // Reduced motion gets a plain list: no pinning, no scaling, no sliding over.
-  const stacked = useMediaQuery('(min-width: 900px)') && !useReducedMotion();
-  const featured = works.slice(0, FEATURED);
-  const refs = useMemo(() => featured.map(() => createRef()), [featured.length]); // eslint-disable-line react-hooks/exhaustive-deps
+const Card = ({ work }) => (
+  <li id={`p-${work.id}`} className={styles.card}>
+    <h4>{work.title}</h4>
+    <p>
+      {work.tags.join(' · ') || work.kind} <span>{statusOf(work)}</span>
+    </p>
+    {work.link && (
+      <a href={work.link} target="_blank" rel="noreferrer" aria-label={`${visitLabel(work)} for ${work.title}`}>
+        {visitLabel(work)}
+      </a>
+    )}
+  </li>
+);
+
+const Work = ({ status, works = [], onRetry }) => {
+  const [filter, setFilter] = useState('All');
+  // Plates need a screenshot; everything else is listed below them.
+  const featured = works.filter((w) => w.image).slice(0, FEATURED);
+  const rest = works.filter((w) => !featured.includes(w));
+  const shown = filter === 'All' ? rest : rest.filter((w) => w.kind === filter);
 
   let body;
   if (status === 'error') {
     body = <StatusMessage onRetry={onRetry}>Projects could not be loaded.</StatusMessage>;
   } else if (status === 'loading') {
-    body = (
-      <div className={styles.loading}>
-        {[0, 1].map((i) => (
-          <Skeleton key={i} style={{ height: 'min(70dvh, 560px)' }} />
-        ))}
-      </div>
-    );
+    body = <Skeleton style={{ height: 'min(60vh, 480px)' }} />;
+  } else if (!works.length) {
+    body = <StatusMessage>No projects are published yet.</StatusMessage>;
   } else {
     body = (
-      <ol className={styles.list}>
-        {featured.map((work, i) => (
-          <Panel
-            key={work.id}
-            work={work}
-            index={i}
-            last={i === featured.length - 1}
-            stacked={stacked}
-            selfRef={refs[i]}
-            nextRef={refs[i + 1] || refs[i]}
-          />
-        ))}
-      </ol>
+      <>
+        <ol>
+          {featured.map((work, i) => (
+            <Plate key={work.id} work={work} eager={i === 0} />
+          ))}
+        </ol>
+        {rest.length > 0 && (
+          <>
+            <div className={styles.moreHead}>
+              <h3>More launches</h3>
+              <div role="group" aria-label="Filter these projects">
+                {FILTERS.map((name) => (
+                  <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* The key replays the entrance when the filter changes. */}
+            <ul key={filter} className={styles.cards}>
+              {shown.map((work) => (
+                <Card key={work.id} work={work} />
+              ))}
+            </ul>
+            {!shown.length && <p className={styles.none}>Nothing here under {filter}.</p>}
+          </>
+        )}
+      </>
     );
   }
 
   return (
     <section id="work" className={styles.section} aria-labelledby="work-title">
       <div className="container">
-        <Reveal className={styles.head}>
-          <h2 id="work-title" className={styles.title}>
-            Products in production
-          </h2>
-          {stats?.shipped > 0 && (
-            <p className={styles.sub}>
-              {stats.shipped} projects shipped{stats.since ? ` since ${stats.since}` : ''}
-              {stats.apps > 0 ? `, ${stats.apps} of them native mobile apps` : ''}. These are the ones I'd show a new client first.
-            </p>
-          )}
-        </Reveal>
+        <SectionHead id="work-title" title="Projects">
+          {works.length > 0 ? `${works.length} projects shipped. These are the ones I'd show a new client first.` : null}
+        </SectionHead>
         {body}
       </div>
     </section>

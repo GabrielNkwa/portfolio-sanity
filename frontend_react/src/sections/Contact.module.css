@@ -4,49 +4,93 @@
   overflow: hidden;
 }
 
+.track {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  height: 28px;
+  margin-bottom: var(--space-5);
+  border-right: 6px solid var(--color-accent);
+}
+
+.track span {
+  align-self: center;
+  height: 6px;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.7s ease-in;
+}
+
+.track span:first-child {
+  background: var(--color-text);
+}
+
+.track span:last-child {
+  background: repeating-linear-gradient(90deg, var(--color-accent) 0 10px, transparent 10px 18px);
+  transition: clip-path 0.9s ease-out 0.7s;
+}
+
+.seen span {
+  clip-path: inset(0);
+}
+
+.seen span:last-child {
+  animation: march 0.9s linear infinite;
+}
+
+@keyframes march {
+  to {
+    background-position: 18px 0;
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 9vw, 8rem);
+  font-stretch: 50%;
+  font-weight: 850;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: var(--space-8);
   align-items: start;
-}
-
-.title {
-  font-size: var(--fs-h2);
-  line-height: 1.05;
-  letter-spacing: var(--track-display);
+  margin-top: var(--space-6);
 }
 
 .sub {
   max-width: 36ch;
-  margin-top: var(--space-4);
   color: var(--color-muted);
   font-size: var(--fs-lede);
 }
 
-.links {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
+.email {
+  display: block;
   margin-top: var(--space-6);
-  font-size: var(--fs-lede);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-stretch: 60%;
+  font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
-.links a {
-  border-bottom: 1px solid var(--color-line-strong);
-  transition: color var(--dur-fast), border-color var(--dur-fast);
+.phone {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-weight: 700;
 }
 
-.links a:hover {
+.email:hover,
+.phone:hover {
   color: var(--color-accent);
-  border-color: var(--color-accent);
 }
 
 .card {
   padding: var(--space-7);
   border: var(--border);
   border-radius: var(--radius-card);
-  background: rgba(12, 12, 14, 0.86);
+  background: rgba(12, 12, 14, 0.92);
 }
 
 .form {
@@ -61,14 +105,14 @@
   gap: var(--space-4);
 }
 
-.submit p {
+.submit p,
+.failure {
   color: var(--color-muted);
   font-size: var(--fs-small);
 }
 
 .failure {
   color: var(--color-error);
-  font-size: var(--fs-small);
 }
 
 .failure a {
@@ -83,7 +127,6 @@
 
 .sent h3 {
   font-size: var(--fs-h3);
-  letter-spacing: var(--track-title);
 }
 
 .sent p {
@@ -92,13 +135,8 @@
 
 .arrival {
   position: relative;
-  height: clamp(320px, 46vh, 460px);
+  height: clamp(300px, 42vh, 420px);
   margin-top: var(--space-8);
-}
-
-.rise {
-  position: absolute;
-  inset: 0;
 }
 
 .footer {
@@ -117,10 +155,9 @@
 
 @media (max-width: 899px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
-
   .card {
     padding: var(--space-5);
   }

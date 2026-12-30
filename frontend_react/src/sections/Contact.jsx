@@ -1,7 +1,6 @@
-import React, { useRef, useState } from 'react';
-import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import React, { useState } from 'react';
 
-import { Button, Field, Reveal } from '../ui';
+import { Button, Field, Typed, cx, useInView } from '../ui';
 import Horizon from './Horizon';
 import styles from './Contact.module.css';
 
@@ -93,35 +92,37 @@ const ContactForm = () => {
 };
 
 const Contact = () => {
-  const ref = useRef(null);
-  // The planet rises into view as you reach the end of the page.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const rise = useTransform(scrollYProgress, [0.45, 1], [useReducedMotion() ? 0 : 180, 0]);
+  const [ref, seen] = useInView();
 
   return (
-    <section id="contact" ref={ref} className={styles.contact} aria-labelledby="contact-title">
-      <div className={`container ${styles.grid}`}>
-        <Reveal className={styles.info}>
-          <h2 id="contact-title" className={styles.title}>
-            Tell me what needs to launch.
-          </h2>
-          <p className={styles.sub}>
-            A few lines on the product, the deadline and the team is enough. Booking projects for Q4 2026.
-          </p>
-          <div className={styles.links}>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a href={PHONE.href}>{PHONE.label}</a>
+    <section id="contact" className={styles.contact} aria-labelledby="contact-title">
+      <div ref={ref} className="container">
+        {/* The line so far, then the stretch that hasn't been built yet. */}
+        <div className={cx(styles.track, seen && styles.seen)} aria-hidden="true">
+          <span />
+          <span />
+        </div>
+        <h2 id="contact-title" className={styles.title}>
+          <Typed text="Let's launch yours" play={seen} />
+        </h2>
+        <div className={styles.grid}>
+          <div>
+            <p className={styles.sub}>A few lines on the product, the deadline and the team is enough.</p>
+            <a className={styles.email} href={`mailto:${EMAIL}`}>
+              {EMAIL}
+            </a>
+            <a className={styles.phone} href={PHONE.href}>
+              {PHONE.label}
+            </a>
           </div>
-        </Reveal>
-        <Reveal className={styles.card} delay={0.1}>
-          <ContactForm />
-        </Reveal>
+          <div className={styles.card}>
+            <ContactForm />
+          </div>
+        </div>
       </div>
 
       <div className={styles.arrival}>
-        <m.div className={styles.rise} style={{ y: rise }}>
-          <Horizon />
-        </m.div>
+        <Horizon />
         <footer className={`container ${styles.footer}`}>
           <span>© {new Date().getFullYear()} Gabriel Nkwa</span>
           <a href="https://github.com/GabrielNkwa" target="_blank" rel="noreferrer">

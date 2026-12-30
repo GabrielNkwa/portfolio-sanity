@@ -16,11 +16,16 @@
   --color-on-accent: #1a0f05;
   --color-error: #ff8f85;
 
+  /* Board flaps */
+  --color-flap: #1c1c20;
+
   /* Type */
+  --font-display: 'Saira Variable', 'Arial Narrow', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --font: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
   --fs-hero: clamp(2.75rem, 7.2vw, 5.75rem);
-  --fs-h2: clamp(2rem, 4.4vw, 3.5rem);
+  --fs-h2: clamp(3rem, 6.5vw, 5.5rem);
   --fs-h3: clamp(1.5rem, 2.6vw, 2.125rem);
   --fs-lede: clamp(1.0625rem, 1.5vw, 1.3125rem);
   --fs-body: 1rem;
